@@ -761,7 +761,8 @@ footer a:hover{color:var(--w)}
           <div><label for="r-tempi">Tempi</label><select id="r-tempi"><option>Urgente, entro un mese</option><option selected>Nei prossimi 2-3 mesi</option><option>Più avanti, sto valutando</option></select></div>
           <div><label for="r-data">Data precisa, facoltativo</label><input id="r-data" type="date"></div>
         </div>
-         <input id="r-file" type="file" hidden><input type="checkbox" name="botcheck" id="r-bot" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+         <div id="file-wrap" hidden><label for="r-file">File, facoltativo</label><input id="r-file" type="file" multiple accept=".stl,.3mf,.step,.stp,.obj,.iges,.igs,.pdf,.jpg,.jpeg,.png,.heic"><p class="fine">Fino a 3 file, massimo 20 MB ciascuno: STL, 3MF, STEP, PDF o foto.</p></div>
+        <input type="checkbox" name="botcheck" id="r-bot" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div><label for="r-desc">Descrizione</label><textarea id="r-desc" placeholder="Uso del pezzo, ambiente (calore, olio, esterno), misure importanti, oppure l'idea del progetto"></textarea></div>
         <div><label for="r-fonte">Come ci hai trovato, facoltativo</label><select id="r-fonte"><option value="">Scegli</option><option>Google</option><option>Instagram</option><option>LinkedIn</option><option>Passaparola</option><option>Ci avete contattato voi</option><option>Altro</option></select></div>
         <label class="check"><input type="checkbox" id="r-priv"><span>Ho letto l'<a href="#privacy">informativa privacy</a> e accetto il trattamento dei dati e dei file per la richiesta.</span></label>
@@ -1040,6 +1041,20 @@ footer a:hover{color:var(--w)}
 
   /* ---------- invio moduli: Web3Forms inoltra all'email del titolare (la chiave è pubblica per design, l'email non compare nel sito) ---------- */
   const W3F_KEY = 'a7568419-2b52-4ad3-85a1-bb3232211089';
+  /* File allegati: web app Google Apps Script che li salva nel Drive del titolare. Vuoto = campo file nascosto. */
+  const UPLOAD_URL = '';
+  const MAX_FILE = 20 * 1024 * 1024, MAX_FILE_N = 3;
+  if (UPLOAD_URL) $('file-wrap').hidden = false;
+  const b64 = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = ko; r.readAsDataURL(f); });
+  async function caricaFile(nome) {
+    const list = [...$('r-file').files].slice(0, MAX_FILE_N).filter(f => f.size <= MAX_FILE);
+    if (!UPLOAD_URL || !list.length) return '';
+    const files = []; for (const f of list) files.push({ name: f.name, type: f.type, data: await b64(f) });
+    const r = await fetch(UPLOAD_URL, { method: 'POST', body: JSON.stringify({ nome, files }) });
+    const j = await r.json();
+    if (!j.success) throw new Error(j.message || 'upload');
+    return j.file.join(', ') + ' → ' + j.cartella;
+  }
   async function invia(dati) {
     const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({ access_key: W3F_KEY, from_name: 'Sito Zanagnolo Laboratory' }, $('r-bot').checked ? { botcheck: true } : {}, dati)) });
     const j = await r.json().catch(() => ({}));
@@ -1060,15 +1075,23 @@ footer a:hover{color:var(--w)}
     const btn = $('f').querySelector('button[type=submit]'), out = $('ok');
     btn.disabled = true; out.style.display = 'block'; out.textContent = 'Invio in corso…';
     const v = id => $(id).value.trim();
+    const troppo = [...$('r-file').files].filter(f => f.size > MAX_FILE).map(f => f.name);
+    let fileInfo = '';
     try {
+      if (UPLOAD_URL && $('r-file').files.length) {
+        out.textContent = 'Carico i file…';
+        try { fileInfo = await caricaFile(v('r-nome')); } catch (e2) { fileInfo = 'caricamento non riuscito (' + e2.message + '): chiedere i file al cliente'; }
+        if (troppo.length) fileInfo += (fileInfo ? ' · ' : '') + 'oltre 20 MB, non caricati: ' + troppo.join(', ');
+        out.textContent = 'Invio in corso…';
+      }
       await invia({
         subject: 'Richiesta dal sito: ' + v('r-tipo') + ' – ' + v('r-nome'),
         name: v('r-nome'), email: v('r-mail'), azienda: v('r-az'), telefono: v('r-tel'),
         richiesta: v('r-tipo'), cliente: v('r-chi'), tempi: v('r-tempi'), data: v('r-data'),
-        come_ci_ha_trovato: v('r-fonte'), stima: $('carry').style.display === 'block' ? $('carry').textContent : '',
+        come_ci_ha_trovato: v('r-fonte'), file: fileInfo, stima: $('carry').style.display === 'block' ? $('carry').textContent : '',
         message: v('r-desc')
       });
-      out.textContent = 'Richiesta inviata, grazie. Ti rispondiamo via email.'; $('f').reset();
+      out.textContent = 'Richiesta inviata, grazie. Ti rispondiamo via email.' + (troppo.length ? ' Alcuni file superano 20 MB: te li chiediamo noi.' : ''); $('f').reset();
     } catch (err) {
       out.textContent = 'Invio non riuscito (' + err.message + '). Riprova tra qualche minuto.';
     } finally { btn.disabled = false; }
