@@ -6,7 +6,6 @@
 <title>Sviluppo prodotti elettronici e stampa 3D | Zanagnolo Laboratory</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <meta name="description" content="Stampa 3D FDM conto terzi con preventivo immediato e sviluppo di prodotti elettronici: fattibilità, prototipo, ingegnerizzazione, campionatura.">
-<meta name="robots" content="noindex">
 <link rel="canonical" href="https://lucazanagnolo.github.io/zanagnolo-laboratory-sito/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
@@ -200,6 +199,7 @@ textarea{min-height:120px;resize:vertical}
 .price{font:300 clamp(48px,5.6vw,84px)/1 "Inter Tight",sans-serif;letter-spacing:-.045em;margin:10px 0 8px;white-space:nowrap}
 .price small{font-size:.32em;color:var(--g3);font-weight:400;letter-spacing:-.01em;margin-right:8px}
 .range{color:var(--g3);font-size:15px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.filenote p{margin:4px 0 0;font-size:14px;color:var(--g3)}.filenote .lbl{font-size:14px;font-weight:500}
 .tot2{margin-top:18px}.price2{font:300 clamp(32px,3.4vw,52px)/1 "Inter Tight",sans-serif;letter-spacing:-.04em;margin-top:6px;white-space:nowrap}
 .minnote{margin:12px 0 0;font-size:13px;color:var(--g3)}.minnote b{color:var(--w,#fff);font-weight:500}
 .lines{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin-top:20px;padding-top:16px;border-top:1px solid var(--g1);font-size:14px;color:var(--g3)}
@@ -643,7 +643,7 @@ footer a:hover{color:var(--w)}
             <form class="getmail" id="getmail" novalidate>
               <label for="gm-mail">Vuoi la stima dettagliata via email?</label>
               <div class="gmrow"><input id="gm-mail" type="email" autocomplete="email" placeholder="nome@azienda.it"><button class="btn line" type="submit">Inviamela</button></div>
-              <p class="fine">Ti mandiamo il riepilogo con materiale, quantità e prezzo, da girare a chi approva l'acquisto. Usiamo l'indirizzo solo per questo e per un eventuale preventivo. <a href="#">Informativa privacy</a></p>
+              <p class="fine">Ti mandiamo il riepilogo con materiale, quantità e prezzo, da girare a chi approva l'acquisto. Usiamo l'indirizzo solo per questo e per un eventuale preventivo. <a href="#privacy">Informativa privacy</a></p>
               <p class="gm-msg" id="gm-msg" role="status"></p>
             </form>
             <p class="fine">Stima calcolata dal volume del file, non è un'offerta. Il prezzo definitivo arriva con il preventivo, dopo il controllo del file. Spedizione esclusa.</p>
@@ -760,7 +760,8 @@ footer a:hover{color:var(--w)}
           <div><label for="r-tempi">Tempi</label><select id="r-tempi"><option>Urgente, entro un mese</option><option selected>Nei prossimi 2-3 mesi</option><option>Più avanti, sto valutando</option></select></div>
           <div><label for="r-data">Data precisa, facoltativo</label><input id="r-data" type="date"></div>
         </div>
-        <div><label for="r-file">File</label><input id="r-file" type="file" multiple accept=".stl,.3mf,.step,.stp,.pdf,image/*"></div>
+        <div class="filenote"><span class="lbl">File</span><p>Non serve allegarli adesso: dopo la nostra risposta ti diciamo come mandarli (STL, 3MF, STEP, PDF, foto). Nella descrizione indica pure nomi dei file e quantità.</p><input id="r-file" type="file" hidden></div>
+        <input type="checkbox" name="botcheck" id="r-bot" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div><label for="r-desc">Descrizione</label><textarea id="r-desc" placeholder="Uso del pezzo, ambiente (calore, olio, esterno), misure importanti, oppure l'idea del progetto"></textarea></div>
         <div><label for="r-fonte">Come ci hai trovato, facoltativo</label><select id="r-fonte"><option value="">Scegli</option><option>Google</option><option>Instagram</option><option>LinkedIn</option><option>Passaparola</option><option>Ci avete contattato voi</option><option>Altro</option></select></div>
         <label class="check"><input type="checkbox" id="r-priv"><span>Ho letto l'<a href="#privacy">informativa privacy</a> e accetto il trattamento dei dati e dei file per la richiesta.</span></label>
@@ -779,7 +780,7 @@ footer a:hover{color:var(--w)}
     <h2>Chi è il titolare</h2>
     <p>Luca Zanagnolo (Zanagnolo Laboratory). Per qualsiasi richiesta sui tuoi dati usa il <a href="#richiesta">modulo di contatto</a> scrivendo «Privacy» nella descrizione.</p>
     <h2>Quali dati raccogliamo</h2>
-    <p>Solo quelli che inserisci nei moduli: nome, email, telefono se lo indichi, la descrizione del progetto e i file che alleghi (modelli 3D, disegni, foto). Il calcolo del prezzo della stampa 3D avviene nel tuo browser: il file non ci viene inviato finché non mandi la richiesta.</p>
+    <p>Solo quelli che inserisci nei moduli: nome, email, telefono se lo indichi, la descrizione del progetto e i file che ci mandi (modelli 3D, disegni, foto). Il calcolo del prezzo della stampa 3D avviene nel tuo browser: il file resta sul tuo dispositivo e non ci viene inviato.</p>
     <h2>Perché li usiamo</h2>
     <p>Per rispondere alla tua richiesta, prepararti un preventivo e, se lo accetti, svolgere il lavoro. La base giuridica è l'esecuzione di misure precontrattuali e del contratto (art. 6, par. 1, lett. b del Regolamento UE 2016/679). Non usiamo i dati per pubblicità e non li cediamo a nessuno.</p>
     <h2>I tuoi file</h2>
@@ -787,7 +788,7 @@ footer a:hover{color:var(--w)}
     <h2>Per quanto tempo</h2>
     <p>Se la richiesta non diventa un lavoro, cancelliamo dati e file entro 24 mesi. Se diventa un lavoro, conserviamo i documenti per il tempo previsto dagli obblighi fiscali.</p>
     <h2>Chi altro li tratta</h2>
-    <p>Il sito è ospitato su GitHub Pages (GitHub, Inc., con sede negli Stati Uniti), che per sicurezza registra dati tecnici di navigazione come l'indirizzo IP. Il servizio che inoltra i moduli via email: <span class="ph">nome del servizio, quando il modulo sarà attivo</span>. Trattano i dati solo per conto nostro.</p>
+    <p>Il sito è ospitato su GitHub Pages (GitHub, Inc., con sede negli Stati Uniti), che per sicurezza registra dati tecnici di navigazione come l'indirizzo IP. Il servizio che inoltra i moduli via email: Web3Forms (web3forms.com). Trattano i dati solo per conto nostro.</p>
     <h2>I tuoi diritti</h2>
     <p>Puoi chiedere in ogni momento di vedere, correggere, cancellare o limitare i tuoi dati, o di riceverli in un formato leggibile (articoli 15–22 del Regolamento). Puoi anche presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).</p>
   </div></section>
@@ -1037,21 +1038,47 @@ footer a:hover{color:var(--w)}
   });
   document.querySelectorAll('[data-tipo]').forEach(a => a.addEventListener('click', () => { $('r-tipo').value = a.dataset.tipo; $('carry').style.display = 'none'; }));
 
-  $('f').addEventListener('submit', e => {
+  /* ---------- invio moduli: Web3Forms inoltra all'email del titolare (la chiave è pubblica per design, l'email non compare nel sito) ---------- */
+  const W3F_KEY = 'a7568419-2b52-4ad3-85a1-bb3232211089';
+  async function invia(dati) {
+    const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: W3F_KEY, from_name: 'Sito Zanagnolo Laboratory', botcheck: $('r-bot').checked, ...dati }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.success) throw new Error(j.message || 'errore');
+  }
+
+  $('f').addEventListener('submit', async e => {
     e.preventDefault();
     const ok = $('r-nome').value.trim() && /\S+@\S+\.\S+/.test($('r-mail').value) && $('r-desc').value.trim() && $('r-priv').checked;
     $('err').style.display = ok ? 'none' : 'block';
-    $('ok').style.display = ok ? 'block' : 'none';
-    if (ok) $('ok').textContent = 'Anteprima: in questa bozza il modulo non invia nulla. Avrebbe inviato la richiesta con ' + $('r-file').files.length + ' file.';
+    if (!ok) return;
+    const btn = $('f').querySelector('button[type=submit]'), out = $('ok');
+    btn.disabled = true; out.style.display = 'block'; out.textContent = 'Invio in corso…';
+    const v = id => $(id).value.trim();
+    try {
+      await invia({
+        subject: 'Richiesta dal sito: ' + v('r-tipo') + ' – ' + v('r-nome'),
+        name: v('r-nome'), email: v('r-mail'), azienda: v('r-az'), telefono: v('r-tel'),
+        richiesta: v('r-tipo'), cliente: v('r-chi'), tempi: v('r-tempi'), data: v('r-data'),
+        come_ci_ha_trovato: v('r-fonte'), stima: $('carry').style.display === 'block' ? $('carry').textContent : '',
+        message: v('r-desc')
+      });
+      out.textContent = 'Richiesta inviata, grazie. Ti rispondiamo via email.'; $('f').reset();
+    } catch (err) {
+      out.textContent = 'Invio non riuscito. Riprova tra qualche minuto.';
+    } finally { btn.disabled = false; }
   });
 
-  /* ---------- stima via email: la stima resta libera, la mail serve per il riepilogo ---------- */
-  $('getmail').addEventListener('submit', e => {
+  /* ---------- stima via email: arriva al laboratorio, che manda il riepilogo al cliente ---------- */
+  $('getmail').addEventListener('submit', async e => {
     e.preventDefault();
     const v = $('gm-mail').value.trim(), msg = $('gm-msg');
     if (!/\S+@\S+\.\S+/.test(v)) { msg.textContent = 'Controlla l\'indirizzo email.'; return; }
     if (!last) { msg.textContent = 'Carica prima un file per avere una stima da inviare.'; return; }
-    msg.textContent = 'Anteprima: in questa bozza non inviamo nulla. Il riepilogo andrebbe a ' + v + '.';
+    msg.textContent = 'Invio in corso…';
+    try {
+      await invia({ subject: 'Stima da inviare: ' + v, email: v, message: `${last.q} pz in ${last.m}, circa ${num(last.g, 0)} g e ${num(last.h, 1)} h al pezzo, ${eur(last.pz)} al pezzo, totale ordine ${eur(last.tot)}${last.file ? ', file ' + last.file : ''}.` });
+      msg.textContent = 'Ricevuto: ti mandiamo il riepilogo a ' + v + '.';
+    } catch (err) { msg.textContent = 'Invio non riuscito. Riprova tra qualche minuto.'; }
   });
 
   /* ---------- pagine ---------- */
