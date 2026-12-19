@@ -199,7 +199,8 @@ textarea{min-height:120px;resize:vertical}
 .price{font:300 clamp(48px,5.6vw,84px)/1 "Inter Tight",sans-serif;letter-spacing:-.045em;margin:10px 0 8px;white-space:nowrap}
 .price small{font-size:.32em;color:var(--g3);font-weight:400;letter-spacing:-.01em;margin-right:8px}
 .range{color:var(--g3);font-size:15px}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.filenote p{margin:4px 0 0;font-size:14px;color:var(--g3)}.filenote .lbl{font-size:14px;font-weight:500}
+input.bad,textarea.bad{border-color:#ff6b5a!important}
+.hp{display:none;position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.filenote p{margin:4px 0 0;font-size:14px;color:var(--g3)}.filenote .lbl{font-size:14px;font-weight:500}
 .tot2{margin-top:18px}.price2{font:300 clamp(32px,3.4vw,52px)/1 "Inter Tight",sans-serif;letter-spacing:-.04em;margin-top:6px;white-space:nowrap}
 .minnote{margin:12px 0 0;font-size:13px;color:var(--g3)}.minnote b{color:var(--w,#fff);font-weight:500}
 .lines{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin-top:20px;padding-top:16px;border-top:1px solid var(--g1);font-size:14px;color:var(--g3)}
@@ -1041,16 +1042,22 @@ footer a:hover{color:var(--w)}
   /* ---------- invio moduli: Web3Forms inoltra all'email del titolare (la chiave è pubblica per design, l'email non compare nel sito) ---------- */
   const W3F_KEY = 'a7568419-2b52-4ad3-85a1-bb3232211089';
   async function invia(dati) {
-    const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: W3F_KEY, from_name: 'Sito Zanagnolo Laboratory', botcheck: $('r-bot').checked, ...dati }) });
+    const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({ access_key: W3F_KEY, from_name: 'Sito Zanagnolo Laboratory' }, $('r-bot').checked ? { botcheck: true } : {}, dati)) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.success) throw new Error(j.message || 'errore');
+    if (!r.ok || !j.success) throw new Error(j.message || ('HTTP ' + r.status));
   }
 
   $('f').addEventListener('submit', async e => {
     e.preventDefault();
-    const ok = $('r-nome').value.trim() && /\S+@\S+\.\S+/.test($('r-mail').value) && $('r-desc').value.trim() && $('r-priv').checked;
-    $('err').style.display = ok ? 'none' : 'block';
-    if (!ok) return;
+    const miss = [];
+    const chk = (id, good, nome) => { const el = $(id); el.classList.toggle('bad', !good); if (!good) miss.push(nome); };
+    chk('r-nome', !!$('r-nome').value.trim(), 'nome');
+    chk('r-mail', /^\S+@\S+\.\S+$/.test($('r-mail').value.trim()), 'email valida');
+    chk('r-desc', !!$('r-desc').value.trim(), 'descrizione');
+    if (!$('r-priv').checked) miss.push('spunta sull\'informativa privacy');
+    $('err').textContent = miss.length ? 'Manca: ' + miss.join(', ') + '.' : '';
+    $('err').style.display = miss.length ? 'block' : 'none';
+    if (miss.length) return;
     const btn = $('f').querySelector('button[type=submit]'), out = $('ok');
     btn.disabled = true; out.style.display = 'block'; out.textContent = 'Invio in corso…';
     const v = id => $(id).value.trim();
@@ -1064,7 +1071,7 @@ footer a:hover{color:var(--w)}
       });
       out.textContent = 'Richiesta inviata, grazie. Ti rispondiamo via email.'; $('f').reset();
     } catch (err) {
-      out.textContent = 'Invio non riuscito. Riprova tra qualche minuto.';
+      out.textContent = 'Invio non riuscito (' + err.message + '). Riprova tra qualche minuto.';
     } finally { btn.disabled = false; }
   });
 
@@ -1078,7 +1085,7 @@ footer a:hover{color:var(--w)}
     try {
       await invia({ subject: 'Stima da inviare: ' + v, email: v, message: `${last.q} pz in ${last.m}, circa ${num(last.g, 0)} g e ${num(last.h, 1)} h al pezzo, ${eur(last.pz)} al pezzo, totale ordine ${eur(last.tot)}${last.file ? ', file ' + last.file : ''}.` });
       msg.textContent = 'Ricevuto: ti mandiamo il riepilogo a ' + v + '.';
-    } catch (err) { msg.textContent = 'Invio non riuscito. Riprova tra qualche minuto.'; }
+    } catch (err) { msg.textContent = 'Invio non riuscito (' + err.message + '). Riprova tra qualche minuto.'; }
   });
 
   /* ---------- pagine ---------- */
